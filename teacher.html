@@ -1,25 +1,118 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AskGuru | Teacher site</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<header><nav class="wrap"><a class="logo" href="index.html">Ask<span>Guru</span></a><b>Teacher site</b><div class="row"><a href="index.html">Student</a><a href="admin.html">Management</a></div></nav></header><main class="wrap"><p class="note">Demo with sample data, saved in this browser only. This page has no login yet, so do not enter real student details.</p><div class="cols"><form class="card" id="add"><h3>Schedule a live class</h3><label for="title">Topic</label><input id="title" required><label for="cls">Class or exam</label><select id="cls"><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>JEE</option><option>NEET</option></select><label for="sub">Subject</label><select id="sub"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option></select><label for="teacher">Teacher</label><select id="teacher"></select><label for="when">Date and time</label><input id="when" type="datetime-local" required><label for="link">Meeting link (Google Meet or Zoom)</label><input id="link" type="url" pattern="https://.*" placeholder="https://"><button class="btn primary" style="margin-top:14px">Add class</button></form>
+<header><nav class="wrap"><a class="logo" href="index.html">Ask<span>Guru</span></a><b>Teacher site</b><div class="row"><a href="index.html">Student</a><a href="admin.html">Management</a></div></nav></header><main class="wrap">
+<section id="authView" style="padding:40px 0"><div class="card" style="max-width:480px;margin:auto">
+<div class="tabs"><button type="button" class="tab on" id="tabLogin">Teacher Sign In</button><button type="button" class="tab" id="tabApply">Apply as Teacher</button></div>
+<div id="wrongRole" class="hide" style="margin-bottom:14px"><p class="err" id="roleText"></p><button type="button" class="btn" id="switchBtn" style="margin-top:10px">Log out &amp; switch account</button></div>
+<form id="tLogin"><label for="te">Email</label><input id="te" type="email" required><label for="tp">Password</label><input id="tp" type="password" required><button class="btn primary" style="width:100%;margin-top:14px">Sign in</button><p id="tLoginMsg" role="status"></p><p class="note">Approved teachers and admins can sign in here.</p></form>
+<form id="tApply" class="hide"><label for="an">Full name</label><input id="an" required minlength="2"><label for="ae">Email</label><input id="ae" type="email" required><label for="ap">Password (min 6 chars)</label><input id="ap" type="password" required minlength="6"><label for="as">Subject</label><select id="as"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option></select><button class="btn primary" style="width:100%;margin-top:14px">Submit application</button><p id="tApplyMsg" role="status"></p><p class="note">New teacher accounts require admin approval in Management before sign-in.</p></form>
+</div></section>
+
+<div id="appView" class="hide">
+<div class="topbar"><span id="tInfo"></span><button type="button" class="btn" id="logoutBtn">Log out</button></div>
+<div class="cols"><form class="card" id="add"><h3>Schedule a live class</h3><label for="title">Topic</label><input id="title" required minlength="2"><label for="cls">Class or exam</label><select id="cls"><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>JEE</option><option>NEET</option></select><label for="sub">Subject</label><select id="sub"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option></select><label for="teacher">Teacher</label><select id="teacher"></select><label for="when">Date and time</label><input id="when" type="datetime-local" required><label for="link">Meeting link (Google Meet or Zoom)</label><input id="link" type="url" pattern="https://.*" placeholder="https://"><button class="btn primary" style="margin-top:14px">Add class</button><p id="addMsg" role="status"></p></form>
 <div class="card"><h3>Schedule</h3><div id="classes"></div></div></div>
 <div class="cols"><div class="card"><h3>Student doubts</h3><div id="doubts"></div></div>
-<form class="card" id="score"><h3>Enter a test score</h3><label for="st">Student</label><select id="st"></select><label for="mark">Score (%)</label><input id="mark" type="number" min="0" max="100" required><button class="btn primary" style="margin-top:14px">Save score</button><p id="saved" role="status" class="live"></p></form></div></main>
+<form class="card" id="score"><h3>Enter a test score</h3><label for="st">Student</label><select id="st"></select><label for="mark">Score (%)</label><input id="mark" type="number" min="0" max="100" required><button class="btn primary" style="margin-top:14px">Save score</button><p id="saved" role="status" class="live"></p></form></div>
+</div>
+</main>
 <script src="common.js"></script>
 <script>const $=id=>document.getElementById(id);
-function fill(id,h){const e=$(id),v=e.value;e.innerHTML=h;if([...e.options].some(o=>o.value==v))e.value=v}
-function render(){const d=load();
- fill("teacher",d.teachers.map(x=>`<option>${esc(x)}</option>`).join(""));
- fill("st",d.students.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.cls)})</option>`).join(""));
- $("classes").innerHTML=byTime(d.classes).map(k=>{
-  const list=d.students.filter(x=>x.cls==k.cls);
-  let a=k.status=="Scheduled"?btn("live",k.id,"Start class"):k.status=="Live"?btn("done",k.id,"End class"):"";
-  if(k.status!="Scheduled")a+="<div>Attendance: "+(list.map(x=>`<label class="check"><input type="checkbox" data-att="${k.id}" value="${x.id}" ${k.present.includes(x.id)?"checked":""}>${esc(x.name)}</label>`).join("")||"no students")+"</div>";
-  return classRow(k,a)}).join("")||empty("No classes yet.");
- $("doubts").innerHTML=d.doubts.slice().reverse().map(x=>`<div class="item"><b>${esc(nameOf(d,x.student))} · ${esc(x.sub)}</b><br>${esc(x.q)}${x.answer?`<br><span class="live">Replied: ${esc(x.answer)}</span>`:`<form data-reply="${x.id}"><textarea rows="2" required aria-label="Reply"></textarea><button class="btn">Send reply</button></form>`}</div>`).join("")||empty("No doubts yet.");
+function setTab(isLogin){
+ $("tabLogin").classList.toggle("on",isLogin);
+ $("tabApply").classList.toggle("on",!isLogin);
+ $("tLogin").classList.toggle("hide",!isLogin);
+ $("tApply").classList.toggle("hide",isLogin);
 }
-$("add").onsubmit=e=>{e.preventDefault();const d=load();d.classes.push({id:Date.now(),title:$("title").value,cls:$("cls").value,sub:$("sub").value,teacher:$("teacher").value,when:$("when").value,link:$("link").value,status:"Scheduled",present:[]});save(d);e.target.reset();render()};
-$("classes").onclick=e=>{const a=e.target.dataset.act;if(!a)return;const d=load();d.classes.find(k=>k.id==e.target.dataset.id).status=a=="live"?"Live":"Done";save(d);render()};
-$("classes").onchange=e=>{const id=e.target.dataset.att;if(!id)return;const d=load(),k=d.classes.find(k=>k.id==id),s=+e.target.value;k.present=k.present.filter(x=>x!=s);if(e.target.checked)k.present.push(s);save(d)};
-$("doubts").onsubmit=e=>{e.preventDefault();const d=load();d.doubts.find(x=>x.id==e.target.dataset.reply).answer=e.target.querySelector("textarea").value;save(d);render()};
-$("score").onsubmit=e=>{e.preventDefault();const d=load();d.students.find(x=>x.id==$("st").value).scores.push(+$("mark").value);save(d);$("mark").value="";$("saved").textContent="Score saved."};
-render();addEventListener("storage",render);</script></body></html>
+$("tabLogin").onclick=()=>setTab(true);
+$("tabApply").onclick=()=>setTab(false);
+function fill(id,h){const e=$(id),v=e.value;e.innerHTML=h;if([...e.options].some(o=>o.value==v))e.value=v}
+
+async function render(){
+ if(!getToken()){
+  $("authView").classList.remove("hide");$("appView").classList.add("hide");$("wrongRole").classList.add("hide");return;
+ }
+ try{
+  const me=await api("/api/auth/me");
+  if(me.user.role!=="TEACHER"&&me.user.role!=="ADMIN"){
+   $("authView").classList.remove("hide");$("appView").classList.add("hide");
+   $("wrongRole").classList.remove("hide");
+   $("roleText").textContent=`Signed in as ${me.user.name} (${me.user.role}). Sign in with a Teacher or Admin account to continue.`;
+   return;
+  }
+  $("wrongRole").classList.add("hide");
+  const d=await api("/api/teacher/dashboard");
+  $("authView").classList.add("hide");$("appView").classList.remove("hide");
+  $("tInfo").innerHTML=`Signed in as <b>${esc(me.user.name)}</b> (${esc(me.user.role)}) · <span class="mute">${esc(me.user.email)}</span>`;
+  fill("teacher",d.teachers.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(""));
+  fill("st",d.students.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.cls)})</option>`).join("")||`<option value="">No students yet</option>`);
+  $("classes").innerHTML=byTime(d.classes).map(k=>{
+   const list=d.students.filter(x=>x.cls===k.cls);
+   let a=k.status==="Scheduled"?btn("live",k.id,"Start class"):k.status==="Live"?btn("done",k.id,"End class"):"";
+   if(k.status!=="Scheduled")a+="<div>Attendance: "+(list.map(x=>`<label class="check"><input type="checkbox" data-att="${k.id}" value="${x.id}" ${k.present.includes(x.id)?"checked":""}>${esc(x.name)}</label>`).join("")||"no students")+"</div>";
+   return classRow(k,a)}).join("")||empty("No classes yet.");
+  $("doubts").innerHTML=d.doubts.map(x=>`<div class="item"><b>${esc(x.studentName)} (${esc(x.studentCls)}) · ${esc(x.sub)}</b><br>${esc(x.q)}${x.answer?`<br><span class="live">Replied${x.answeredBy?" ("+esc(x.answeredBy)+")":""}: ${esc(x.answer)}</span>`:`<form data-reply="${x.id}"><textarea rows="2" required aria-label="Reply"></textarea><button class="btn">Send reply</button></form>`}</div>`).join("")||empty("No doubts yet.");
+ }catch(err){
+  $("authView").classList.remove("hide");$("appView").classList.add("hide");
+ }
+}
+
+$("tLogin").onsubmit=async e=>{
+ e.preventDefault();showMsg($("tLoginMsg"),"Signing in...");
+ try{
+  const res=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:$("te").value,password:$("tp").value})});
+  setAuth(res.token,res.user);e.target.reset();showMsg($("tLoginMsg"),"");await render();
+ }catch(err){showMsg($("tLoginMsg"),err.message,true)}
+};
+
+$("tApply").onsubmit=async e=>{
+ e.preventDefault();showMsg($("tApplyMsg"),"Submitting...");
+ try{
+  const res=await api("/api/auth/register-teacher",{method:"POST",body:JSON.stringify({name:$("an").value,email:$("ae").value,password:$("ap").value,subject:$("as").value})});
+  e.target.reset();showMsg($("tApplyMsg"),res.message);
+ }catch(err){showMsg($("tApplyMsg"),err.message,true)}
+};
+
+$("add").onsubmit=async e=>{
+ e.preventDefault();showMsg($("addMsg"),"Saving...");
+ try{
+  await api("/api/teacher/classes",{method:"POST",body:JSON.stringify({title:$("title").value,cls:$("cls").value,sub:$("sub").value,teacherId:+$("teacher").value,when:$("when").value,link:$("link").value})});
+  e.target.reset();showMsg($("addMsg"),"Class scheduled.");await render();
+ }catch(err){showMsg($("addMsg"),err.message,true)}
+};
+
+$("classes").onclick=async e=>{
+ const a=e.target.dataset.act;if(!a)return;
+ try{
+  await api(`/api/teacher/classes/${e.target.dataset.id}/status`,{method:"PATCH",body:JSON.stringify({status:a==="live"?"Live":"Done"})});
+  await render();
+ }catch(err){alert(err.message)}
+};
+
+$("classes").onchange=async e=>{
+ const id=e.target.dataset.att;if(!id)return;
+ const presentIds=[...$("classes").querySelectorAll(`input[data-att="${id}"]:checked`)].map(el=>+el.value);
+ try{await api(`/api/teacher/classes/${id}/attendance`,{method:"PUT",body:JSON.stringify({presentIds})})}catch(err){alert(err.message)}
+};
+
+$("doubts").onsubmit=async e=>{
+ e.preventDefault();
+ const id=e.target.dataset.reply;
+ const answer=e.target.querySelector("textarea").value;
+ try{
+  await api(`/api/teacher/doubts/${id}/reply`,{method:"POST",body:JSON.stringify({answer})});
+  await render();
+ }catch(err){alert(err.message)}
+};
+
+$("score").onsubmit=async e=>{
+ e.preventDefault();
+ const sid=+$("st").value;if(!sid){showMsg($("saved"),"No student selected.",true);return}
+ try{
+  await api("/api/teacher/scores",{method:"POST",body:JSON.stringify({studentId:sid,score:+$("mark").value})});
+  $("mark").value="";showMsg($("saved"),"Score saved.");
+ }catch(err){showMsg($("saved"),err.message,true)}
+};
+
+$("logoutBtn").onclick=$("switchBtn").onclick=()=>{clearAuth();render()};
+render();</script></body></html>

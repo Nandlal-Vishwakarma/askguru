@@ -1,17 +1,85 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AskGuru | Management and tracking</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<header><nav class="wrap"><a class="logo" href="index.html">Ask<span>Guru</span></a><b>Management</b><div class="row"><a href="index.html">Student</a><a href="teacher.html">Teacher</a></div></nav></header><main class="wrap"><p class="note">Demo with sample data, saved in this browser only. This page has no login yet, so do not enter real student details.</p><div class="kpis" id="stats"></div>
+<header><nav class="wrap"><a class="logo" href="index.html">Ask<span>Guru</span></a><b>Management</b><div class="row"><a href="index.html">Student</a><a href="teacher.html">Teacher</a></div></nav></header><main class="wrap">
+<section id="authView" style="padding:40px 0"><div class="card" style="max-width:440px;margin:auto"><h3>Admin Sign In</h3>
+<div id="wrongRole" class="hide" style="margin-bottom:14px"><p class="err" id="roleText"></p><button type="button" class="btn" id="switchBtn" style="margin-top:10px">Log out &amp; switch account</button></div>
+<form id="aLogin"><label for="ae">Admin email</label><input id="ae" type="email" required><label for="ap">Password</label><input id="ap" type="password" required><button class="btn primary" style="width:100%;margin-top:14px">Sign in</button><p id="aMsg" role="status"></p></form>
+</div></section>
+
+<div id="appView" class="hide">
+<div class="topbar"><span id="aInfo"></span><button type="button" class="btn" id="logoutBtn">Log out</button></div>
+<div class="kpis" id="stats"></div>
 <div class="card"><h3>Student performance</h3><div class="scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Avg score</th><th>Latest</th><th>Attendance</th><th>Status</th></tr></thead><tbody id="students"></tbody></table></div></div>
-<div class="cols" style="margin-top:16px"><div class="card"><h3>Teachers</h3><div class="scroll"><table><thead><tr><th>Teacher</th><th>Classes</th><th>Completed</th></tr></thead><tbody id="teachers"></tbody></table></div><form id="addT"><label for="tn">New teacher name</label><input id="tn" required><button class="btn" style="margin-top:10px">Add teacher</button></form></div>
-<div class="card"><h3>All classes</h3><div id="classes"></div></div></div></main>
+<div class="cols" style="margin-top:16px"><div class="card"><h3>Teachers</h3><div class="scroll"><table><thead><tr><th>Teacher</th><th>Subject</th><th>Classes</th><th>Status</th><th>Action</th></tr></thead><tbody id="teachers"></tbody></table></div>
+<form id="addT" style="margin-top:12px"><h4>Add teacher</h4><label for="tn">Teacher name</label><input id="tn" required minlength="2"><label for="te">Email</label><input id="te" type="email" required><label for="tp">Initial password (min 6 chars)</label><input id="tp" type="password" required minlength="6"><label for="ts">Subject</label><select id="ts"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option></select><button class="btn primary" style="margin-top:12px">Add teacher</button><p id="tAddMsg" role="status"></p></form></div>
+<div class="card"><h3>All classes</h3><div id="classes"></div></div></div>
+</div>
+</main>
 <script src="common.js"></script>
 <script>const $=id=>document.getElementById(id);
-function render(){const d=load();
- $("stats").innerHTML=kpi(d.students.length,"Students")+kpi(d.classes.filter(k=>k.status!="Done").length,"Upcoming or live classes")+kpi(d.doubts.filter(x=>!x.answer).length,"Doubts waiting");
- $("students").innerHTML=d.students.map(s=>{const m=avg(s.scores),t=attendance(d,s),low=(m!=null&&m<50)||(t!=null&&t<60);return `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${pct(m)}</td><td>${pct(s.scores.at(-1)??null)}</td><td>${pct(t)}</td><td class="${low?"gold":"live"}">${low?"Needs help":m==null&&t==null?"No data":"On track"}</td></tr>`}).join("");
- $("teachers").innerHTML=d.teachers.map(n=>{const c=d.classes.filter(k=>k.teacher==n);return `<tr><td>${esc(n)}</td><td>${c.length}</td><td>${c.filter(k=>k.status=="Done").length}</td></tr>`}).join("");
- $("classes").innerHTML=byTime(d.classes).map(k=>classRow(k,btn("del",k.id,"Remove"))).join("")||empty("No classes.");
+async function render(){
+ if(!getToken()){
+  $("authView").classList.remove("hide");$("appView").classList.add("hide");$("wrongRole").classList.add("hide");return;
+ }
+ try{
+  const me=await api("/api/auth/me");
+  if(me.user.role!=="ADMIN"){
+   $("authView").classList.remove("hide");$("appView").classList.add("hide");
+   $("wrongRole").classList.remove("hide");
+   $("roleText").textContent=`Signed in as ${me.user.name} (${me.user.role}). Admin account is required for Management.`;
+   return;
+  }
+  $("wrongRole").classList.add("hide");
+  const d=await api("/api/admin/dashboard");
+  $("authView").classList.add("hide");$("appView").classList.remove("hide");
+  $("aInfo").innerHTML=`Signed in as <b>${esc(me.user.name)}</b> (Admin) · <span class="mute">${esc(me.user.email)}</span>`;
+  $("stats").innerHTML=kpi(d.stats.studentsCount,"Students")+kpi(d.stats.activeClassesCount,"Upcoming or live classes")+kpi(d.stats.waitingDoubtsCount,"Doubts waiting");
+  $("students").innerHTML=d.students.map(s=>{
+   const m=s.avgScore,t=s.attendancePct,low=(m!=null&&m<50)||(t!=null&&t<60);
+   return `<tr><td>${esc(s.name)}<br><span class="mute" style="font-size:.78rem">${esc(s.email)}</span></td><td>${esc(s.cls)}</td><td>${pct(m)}</td><td>${pct(s.latestScore)}</td><td>${pct(t)}</td><td class="${low?"gold":"live"}">${low?"Needs help":m==null&&t==null?"No data":"On track"}</td></tr>`;
+  }).join("")||`<tr><td colspan="6" class="mute">No students registered yet.</td></tr>`;
+  $("teachers").innerHTML=d.teachers.map(t=>{
+   const next=t.status==="ACTIVE"?"DISABLED":"ACTIVE";
+   const label=t.status==="PENDING"?"Approve":t.status==="DISABLED"?"Activate":"Disable";
+   return `<tr><td>${esc(t.name)}<br><span class="mute" style="font-size:.78rem">${esc(t.email)}</span></td><td>${esc(t.subject||"-")}</td><td>${t.classesCount} (${t.completedCount} done)</td><td class="${t.status==="ACTIVE"?"live":"gold"}">${esc(t.status)}</td><td>${btn("tstat",t.id,label).replace(">",` data-next="${next}">`)}</td></tr>`;
+  }).join("")||`<tr><td colspan="5" class="mute">No teachers added yet.</td></tr>`;
+  $("classes").innerHTML=byTime(d.classes).map(k=>classRow(k,btn("del",k.id,"Remove"))).join("")||empty("No classes.");
+ }catch(err){
+  $("authView").classList.remove("hide");$("appView").classList.add("hide");
+ }
 }
-$("classes").onclick=e=>{if(e.target.dataset.act!="del"||!confirm("Remove this class?"))return;const d=load();d.classes=d.classes.filter(k=>k.id!=e.target.dataset.id);save(d);render()};
-$("addT").onsubmit=e=>{e.preventDefault();const d=load(),n=$("tn").value.trim();if(n&&!d.teachers.includes(n))d.teachers.push(n);save(d);e.target.reset();render()};
-render();addEventListener("storage",render);</script></body></html>
+
+$("aLogin").onsubmit=async e=>{
+ e.preventDefault();showMsg($("aMsg"),"Signing in...");
+ try{
+  const res=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:$("ae").value,password:$("ap").value})});
+  setAuth(res.token,res.user);e.target.reset();showMsg($("aMsg"),"");await render();
+ }catch(err){showMsg($("aMsg"),err.message,true)}
+};
+
+$("addT").onsubmit=async e=>{
+ e.preventDefault();showMsg($("tAddMsg"),"Adding teacher...");
+ try{
+  await api("/api/admin/teachers",{method:"POST",body:JSON.stringify({name:$("tn").value,email:$("te").value,password:$("tp").value,subject:$("ts").value})});
+  e.target.reset();showMsg($("tAddMsg"),"Teacher added!");await render();
+ }catch(err){showMsg($("tAddMsg"),err.message,true)}
+};
+
+$("teachers").onclick=async e=>{
+ if(e.target.dataset.act!=="tstat")return;
+ try{
+  await api(`/api/admin/teachers/${e.target.dataset.id}/status`,{method:"PATCH",body:JSON.stringify({status:e.target.dataset.next})});
+  await render();
+ }catch(err){alert(err.message)}
+};
+
+$("classes").onclick=async e=>{
+ if(e.target.dataset.act!=="del"||!confirm("Remove this class?"))return;
+ try{
+  await api(`/api/admin/classes/${e.target.dataset.id}`,{method:"DELETE"});
+  await render();
+ }catch(err){alert(err.message)}
+};
+
+$("logoutBtn").onclick=$("switchBtn").onclick=()=>{clearAuth();render()};
+render();</script></body></html>
