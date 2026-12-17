@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AskGuru | Live classes and doubt solving for students</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<header><nav class="wrap"><a class="logo" href="index.html">Ask<span>Guru</span></a><div class="links"><a href="#my">My learning</a><a href="#features">Features</a><a href="#join">Join</a><a href="teacher.html">Teacher site</a></div><a class="btn primary" href="#join">Join now</a></nav></header><main id="top">
+<section class="hero"><div class="wrap two">
+<div>
+<h1>No student should sleep with a <span class="gold">doubt.</span></h1>
+<p>Live classes and doubt solving for Class 8 to 12, JEE and NEET. Ask your doubt, learn it with a teacher, and watch your progress.</p>
+<div class="row"><a class="btn primary" href="#join">Start learning</a><a class="btn" href="#my">Ask a doubt</a></div>
+<div class="chips"><span class="chip">Class 8</span><span class="chip">Class 9</span><span class="chip">Class 10</span><span class="chip">Class 11</span><span class="chip">Class 12</span><span class="chip">JEE</span><span class="chip">NEET</span><span class="chip">Foundation and Olympiad</span></div>
+</div>
+<div class="card" aria-label="Example doubt conversation">
+<span class="live">● Example session · Physics</span>
+<div class="bubble me">Why does a satellite not fall to Earth?</div>
+<div class="bubble"><small>Teacher</small>It is falling all the time. What happens if it also moves sideways very fast?</div>
+<div class="bubble me">The ground curves away before it hits?</div>
+<div class="bubble"><small>Teacher</small>Exactly. That is an orbit. Now try finding the speed with mv²/r = GMm/r².</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>From stuck to clear in four steps</h2>
+<p class="sub">Built so the student understands the idea, not just copies the answer.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+<div class="card"><span class="num">01</span><h3>Ask</h3><p class="mute">Type it or upload a photo of the question.</p></div>
+<div class="card"><span class="num">02</span><h3>Match</h3><p class="mute">The doubt goes to a teacher for that subject and class.</p></div>
+<div class="card"><span class="num">03</span><h3>Learn live</h3><p class="mute">Chat, voice and a shared whiteboard.</p></div>
+<div class="card"><span class="num">04</span><h3>Practise</h3><p class="mute">Solve a similar question to confirm it is clear.</p></div>
+</div>
+</div></section>
+
+<section id="join"><div class="wrap two"><div><h2>Join as a student</h2><p class="sub">Create your profile to see your classes, ask doubts and track scores. If you are under 18, a parent must agree.</p><p class="note">Demo: the profile is saved only in this browser. Real sign-up needs verified parent consent and secure login.</p></div>
+<form class="card" id="signup"><label for="n">Student name</label><input id="n" required><label for="c">Class or exam</label><select id="c"><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>JEE</option><option>NEET</option></select><label for="p">Parent's phone</label><input id="p" type="tel" required pattern="[0-9+ \-]{10,15}"><label class="check"><input type="checkbox" required> My parent agrees to this account</label><button class="btn primary" style="width:100%;margin-top:14px">Create profile</button></form></div></section>
+<section id="my"><div class="wrap"><h2>My learning</h2><label for="who">Viewing as</label><select id="who" style="max-width:320px;margin-bottom:16px"></select>
+<div class="kpis" id="stats"></div>
+<div class="cols"><div class="card"><h3>My class schedule</h3><div id="classes"></div></div>
+<div class="card"><h3>Ask a doubt</h3><form id="ask"><label for="sub">Subject</label><select id="sub"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option></select><label for="q">Your doubt</label><textarea id="q" rows="3" required></textarea><button class="btn primary" style="margin-top:12px">Send to teacher</button></form><div id="doubts"></div></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h3>Whiteboard (practice)</h3><button class="btn" id="wipe" type="button">Clear board</button></div><canvas id="board" width="1200" height="400" aria-label="Drawing whiteboard"></canvas></div></div></section><section id="features"><div class="wrap">
+<h2>What a student needs, in one place</h2>
+<p class="sub">Everything planned for your learning.</p>
+<div class="grid">
+<div class="card"><h3>📷 Photo doubts</h3><p class="mute">No need to type long equations.</p></div>
+<div class="card"><h3>🎥 Live one-to-one</h3><p class="mute">Audio or video with a shared whiteboard.</p></div>
+<div class="card"><h3>👥 Small group rooms</h3><p class="mute">Students with the same doubt learn together.</p></div>
+<div class="card"><h3>🗣️ Hindi and English</h3><p class="mute">Ask and understand in a comfortable language.</p></div>
+<div class="card"><h3>📚 Doubt library</h3><p class="mute">Every solved doubt is saved for revision.</p></div>
+<div class="card"><h3>📝 Practice and tests</h3><p class="mute">Similar questions, chapter tests and past papers.</p></div>
+<div class="card"><h3>📈 Weak-topic report</h3><p class="mute">Shows what to revise next.</p></div>
+<div class="card"><h3>🔔 Status updates</h3><p class="mute">Students know when a teacher will reply.</p></div>
+<div class="card"><h3>⭐ Rate and reopen</h3><p class="mute">A doubt stays open until the student says it is clear.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Safe for students, clear for parents</h2>
+<p class="sub">Most students are under 18, so safety is part of the design.</p>
+<div class="grid">
+<div class="card"><h3>Parent consent first</h3><p class="mute">A parent approves before a child's account is used.</p></div>
+<div class="card"><h3>Verified teachers</h3><p class="mute">Sessions happen only inside the platform. No personal numbers shared.</p></div>
+<div class="card"><h3>Reviewable sessions</h3><p class="mute">Report button on every chat, and sessions can be reviewed.</p></div>
+</div>
+</div></section>
+
+</main><footer><div class="wrap">© 2026 AskGuru · <a href="teacher.html">Teacher site</a> · <a href="admin.html">Management</a></div></footer>
+<script src="common.js"></script>
+<script>const $=id=>document.getElementById(id);
+function render(){
+ const d=load(),w=$("who"),cur=w.value||localStorage.getItem("me");
+ w.innerHTML=d.students.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.cls)})</option>`).join("");
+ if(d.students.some(x=>x.id==cur))w.value=cur;
+ const me=d.students.find(x=>x.id==w.value);if(!me)return;
+ $("stats").innerHTML=kpi(pct(avg(me.scores)),"Average test score")+kpi(pct(attendance(d,me)),"Attendance")+kpi(d.doubts.filter(x=>x.student==me.id&&x.answer).length,"Doubts answered");
+ $("classes").innerHTML=byTime(d.classes.filter(x=>x.cls==me.cls)).map(k=>classRow(k,k.link&&k.status!="Done"?`<a class="btn" href="${esc(k.link)}" target="_blank" rel="noopener">Join class</a>`:"")).join("")||empty("No classes scheduled for your class yet.");
+ $("doubts").innerHTML=d.doubts.filter(x=>x.student==me.id).reverse().map(x=>`<div class="item"><b>${esc(x.sub)}</b>: ${esc(x.q)}<br><span class="${x.answer?"live":"mute"}">${x.answer?"Teacher: "+esc(x.answer):"Waiting for a teacher"}</span></div>`).join("")||empty("No doubts yet.");
+}
+$("who").onchange=()=>{localStorage.setItem("me",$("who").value);render()};
+$("signup").onsubmit=e=>{e.preventDefault();const d=load(),id=Date.now();d.students.push({id,name:$("n").value,cls:$("c").value,scores:[]});save(d);localStorage.setItem("me",id);$("who").value="";e.target.reset();render();location.hash="my"};
+$("ask").onsubmit=e=>{e.preventDefault();const d=load();d.doubts.push({id:Date.now(),student:+$("who").value,sub:$("sub").value,q:$("q").value,answer:""});save(d);e.target.reset();render()};
+const c=$("board"),x=c.getContext("2d");let down=false;
+const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pos(e))};
+c.onpointermove=e=>{if(!down)return;x.lineWidth=4;x.lineCap="round";x.strokeStyle="#1c2a6b";x.lineTo(...pos(e));x.stroke()};
+c.onpointerup=c.onpointercancel=()=>down=false;
+$("wipe").onclick=()=>x.clearRect(0,0,c.width,c.height);
+render();addEventListener("storage",render);</script></body></html>

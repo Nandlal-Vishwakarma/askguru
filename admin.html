@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AskGuru | Management and tracking</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<header><nav class="wrap"><a class="logo" href="index.html">Ask<span>Guru</span></a><b>Management</b><div class="row"><a href="index.html">Student</a><a href="teacher.html">Teacher</a></div></nav></header><main class="wrap"><p class="note">Demo with sample data, saved in this browser only. This page has no login yet, so do not enter real student details.</p><div class="kpis" id="stats"></div>
+<div class="card"><h3>Student performance</h3><div class="scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Avg score</th><th>Latest</th><th>Attendance</th><th>Status</th></tr></thead><tbody id="students"></tbody></table></div></div>
+<div class="cols" style="margin-top:16px"><div class="card"><h3>Teachers</h3><div class="scroll"><table><thead><tr><th>Teacher</th><th>Classes</th><th>Completed</th></tr></thead><tbody id="teachers"></tbody></table></div><form id="addT"><label for="tn">New teacher name</label><input id="tn" required><button class="btn" style="margin-top:10px">Add teacher</button></form></div>
+<div class="card"><h3>All classes</h3><div id="classes"></div></div></div></main>
+<script src="common.js"></script>
+<script>const $=id=>document.getElementById(id);
+function render(){const d=load();
+ $("stats").innerHTML=kpi(d.students.length,"Students")+kpi(d.classes.filter(k=>k.status!="Done").length,"Upcoming or live classes")+kpi(d.doubts.filter(x=>!x.answer).length,"Doubts waiting");
+ $("students").innerHTML=d.students.map(s=>{const m=avg(s.scores),t=attendance(d,s),low=(m!=null&&m<50)||(t!=null&&t<60);return `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${pct(m)}</td><td>${pct(s.scores.at(-1)??null)}</td><td>${pct(t)}</td><td class="${low?"gold":"live"}">${low?"Needs help":m==null&&t==null?"No data":"On track"}</td></tr>`}).join("");
+ $("teachers").innerHTML=d.teachers.map(n=>{const c=d.classes.filter(k=>k.teacher==n);return `<tr><td>${esc(n)}</td><td>${c.length}</td><td>${c.filter(k=>k.status=="Done").length}</td></tr>`}).join("");
+ $("classes").innerHTML=byTime(d.classes).map(k=>classRow(k,btn("del",k.id,"Remove"))).join("")||empty("No classes.");
+}
+$("classes").onclick=e=>{if(e.target.dataset.act!="del"||!confirm("Remove this class?"))return;const d=load();d.classes=d.classes.filter(k=>k.id!=e.target.dataset.id);save(d);render()};
+$("addT").onsubmit=e=>{e.preventDefault();const d=load(),n=$("tn").value.trim();if(n&&!d.teachers.includes(n))d.teachers.push(n);save(d);e.target.reset();render()};
+render();addEventListener("storage",render);</script></body></html>

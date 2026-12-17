@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AskGuru | Teacher site</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<header><nav class="wrap"><a class="logo" href="index.html">Ask<span>Guru</span></a><b>Teacher site</b><div class="row"><a href="index.html">Student</a><a href="admin.html">Management</a></div></nav></header><main class="wrap"><p class="note">Demo with sample data, saved in this browser only. This page has no login yet, so do not enter real student details.</p><div class="cols"><form class="card" id="add"><h3>Schedule a live class</h3><label for="title">Topic</label><input id="title" required><label for="cls">Class or exam</label><select id="cls"><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>JEE</option><option>NEET</option></select><label for="sub">Subject</label><select id="sub"><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option></select><label for="teacher">Teacher</label><select id="teacher"></select><label for="when">Date and time</label><input id="when" type="datetime-local" required><label for="link">Meeting link (Google Meet or Zoom)</label><input id="link" type="url" pattern="https://.*" placeholder="https://"><button class="btn primary" style="margin-top:14px">Add class</button></form>
+<div class="card"><h3>Schedule</h3><div id="classes"></div></div></div>
+<div class="cols"><div class="card"><h3>Student doubts</h3><div id="doubts"></div></div>
+<form class="card" id="score"><h3>Enter a test score</h3><label for="st">Student</label><select id="st"></select><label for="mark">Score (%)</label><input id="mark" type="number" min="0" max="100" required><button class="btn primary" style="margin-top:14px">Save score</button><p id="saved" role="status" class="live"></p></form></div></main>
+<script src="common.js"></script>
+<script>const $=id=>document.getElementById(id);
+function fill(id,h){const e=$(id),v=e.value;e.innerHTML=h;if([...e.options].some(o=>o.value==v))e.value=v}
+function render(){const d=load();
+ fill("teacher",d.teachers.map(x=>`<option>${esc(x)}</option>`).join(""));
+ fill("st",d.students.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.cls)})</option>`).join(""));
+ $("classes").innerHTML=byTime(d.classes).map(k=>{
+  const list=d.students.filter(x=>x.cls==k.cls);
+  let a=k.status=="Scheduled"?btn("live",k.id,"Start class"):k.status=="Live"?btn("done",k.id,"End class"):"";
+  if(k.status!="Scheduled")a+="<div>Attendance: "+(list.map(x=>`<label class="check"><input type="checkbox" data-att="${k.id}" value="${x.id}" ${k.present.includes(x.id)?"checked":""}>${esc(x.name)}</label>`).join("")||"no students")+"</div>";
+  return classRow(k,a)}).join("")||empty("No classes yet.");
+ $("doubts").innerHTML=d.doubts.slice().reverse().map(x=>`<div class="item"><b>${esc(nameOf(d,x.student))} · ${esc(x.sub)}</b><br>${esc(x.q)}${x.answer?`<br><span class="live">Replied: ${esc(x.answer)}</span>`:`<form data-reply="${x.id}"><textarea rows="2" required aria-label="Reply"></textarea><button class="btn">Send reply</button></form>`}</div>`).join("")||empty("No doubts yet.");
+}
+$("add").onsubmit=e=>{e.preventDefault();const d=load();d.classes.push({id:Date.now(),title:$("title").value,cls:$("cls").value,sub:$("sub").value,teacher:$("teacher").value,when:$("when").value,link:$("link").value,status:"Scheduled",present:[]});save(d);e.target.reset();render()};
+$("classes").onclick=e=>{const a=e.target.dataset.act;if(!a)return;const d=load();d.classes.find(k=>k.id==e.target.dataset.id).status=a=="live"?"Live":"Done";save(d);render()};
+$("classes").onchange=e=>{const id=e.target.dataset.att;if(!id)return;const d=load(),k=d.classes.find(k=>k.id==id),s=+e.target.value;k.present=k.present.filter(x=>x!=s);if(e.target.checked)k.present.push(s);save(d)};
+$("doubts").onsubmit=e=>{e.preventDefault();const d=load();d.doubts.find(x=>x.id==e.target.dataset.reply).answer=e.target.querySelector("textarea").value;save(d);render()};
+$("score").onsubmit=e=>{e.preventDefault();const d=load();d.students.find(x=>x.id==$("st").value).scores.push(+$("mark").value);save(d);$("mark").value="";$("saved").textContent="Score saved."};
+render();addEventListener("storage",render);</script></body></html>
